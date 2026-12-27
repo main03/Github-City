@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { CELL } from './city';
 import { seededRandom } from './data';
-import { FOG_GLSL, shared } from './shading';
+import { GROUND_LAYER } from './scene';
+import { shared, SKY_GLSL } from './shading';
 
-const CARS = 110;
+const CARS = 150;
 const LANE = 0.09;
 
 /** Cars drive on the right along every street; all movement happens in the vertex shader. */
@@ -37,7 +38,7 @@ export function createTraffic(weeks: number): THREE.Mesh {
       varying float vAlong;
       varying float vTop;
       varying float vPaint;
-      varying float vDist;
+      varying vec3 vToPoint;
       void main() {
         vTop = step(0.1, position.y);
         vPaint = fract(aCar.z * 7.0);
@@ -49,24 +50,27 @@ export function createTraffic(weeks: number): THREE.Mesh {
         p.xz *= sign(aCar.w);
         vec3 world = aCar.x < 0.5 ? vec3(at + p.x, p.y, aCar.y + p.z) : vec3(aCar.y + p.z, p.y, at + p.x);
         vec4 view = modelViewMatrix * vec4(world, 1.0);
-        vDist = length(view.xyz);
+        vToPoint = world - cameraPosition;
         gl_Position = projectionMatrix * view;
       }`,
     fragmentShader: /* glsl */ `
       varying float vAlong;
       varying float vTop;
       varying float vPaint;
-      varying float vDist;
-      ${FOG_GLSL}
+      varying vec3 vToPoint;
+      ${SKY_GLSL}
       void main() {
-        vec3 color = vPaint < 0.45 ? vec3(0.78, 0.74, 0.66) : vPaint < 0.75 ? vec3(0.50, 0.17, 0.11) : vec3(0.10, 0.20, 0.27);
+        vec3 color = vPaint < 0.6 ? vec3(0.85, 0.50, 0.03) : vPaint < 0.8 ? vec3(0.10, 0.10, 0.13) : vec3(0.42, 0.42, 0.46);
         if (abs(vAlong - 0.1) < 0.45) color = mix(color, vec3(0.06, 0.09, 0.11), 0.55); // windscreen and cabin
-        color *= 0.7 + 0.3 * vTop;
-        gl_FragColor = vec4(applyFog(color, vDist), 1.0);
+        color *= 0.45 + 0.3 * vTop;
+        color = mix(color, vec3(1.0, 0.86, 0.62), smoothstep(0.82, 0.92, vAlong));
+        color = mix(color, vec3(0.8, 0.07, 0.04), smoothstep(-0.84, -0.94, vAlong));
+        gl_FragColor = vec4(applyFog(color, vToPoint), 1.0);
         #include <colorspace_fragment>
       }`,
   });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.frustumCulled = false;
+  mesh.layers.set(GROUND_LAYER);
   return mesh;
 }

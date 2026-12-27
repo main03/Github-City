@@ -1,10 +1,10 @@
 :root {
   color-scheme: dark;
   --ink: #e6edf3;
-  --muted: #b9c5ca;
-  --line: #55656c;
-  --panel: rgb(22 32 38 / 0.8);
-  --green: #9ccaa3;
+  --muted: #c9c8dd;
+  --line: #63638a;
+  --panel: rgb(32 32 56 / 0.82);
+  --accent: #ffbe8a;
   --mono: 'Martian Mono Variable', ui-monospace, monospace;
   --pad: clamp(14px, 2.4vw, 28px);
 }
@@ -63,10 +63,10 @@ button {
   cursor: pointer;
 }
 button:hover { border-color: var(--muted); }
-#build { color: #04130a; background: var(--green); border-color: transparent; font-weight: 600; }
-#build:hover { background: #b3d9b8; }
+#build { color: #2a1608; background: var(--accent); border-color: transparent; font-weight: 600; }
+#build:hover { background: #ffd0aa; }
 #build:disabled { opacity: 0.7; cursor: progress; }
-:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 #status { margin-top: 10px; max-width: 360px; color: var(--ink); }
 #status.error { color: #ff9b94; }
@@ -76,7 +76,8 @@ footer { display: flex; align-items: flex-end; justify-content: space-between; g
 #who.sample { color: #e3b341; }
 dl { display: flex; flex-wrap: wrap; gap: 10px 32px; }
 dt { color: var(--muted); font-size: 13px; }
-dd { font: 600 15px/1.5 var(--mono); }
+dd { font: 600 15px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+#summary { max-width: 780px; }
 
 #actions { display: flex; align-items: center; gap: 8px; }
 #hint { padding: 0 12px; line-height: 40px; border-radius: 6px; background: var(--panel); color: var(--muted); font-size: 13px; white-space: nowrap; }
@@ -95,17 +96,18 @@ kbd { padding: 2px 6px; border: 1px solid var(--line); border-radius: 4px; backg
   white-space: nowrap;
   pointer-events: none;
 }
-#tooltip strong { display: block; color: var(--ink); font-weight: 600; }
+#tooltip strong { max-width: 340px; overflow: hidden; text-overflow: ellipsis; display: block; color: var(--ink); font-weight: 600; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+@media (prefers-reduced-motion: reduce) { #fly { display: none; } }
 @media (hover: none) { #hint { display: none; } }
 @media (max-width: 640px) {
   header, form, #summary { width: 100%; }
   dl { gap: 8px 22px; }
   dd { font-size: 13px; }
-  #actions { width: 100%; }
-  #actions button { flex: 1; padding: 0 8px; }
+  #actions { width: 100%; flex-wrap: wrap; }
+  #actions button { flex: 1 0 30%; padding: 0 8px; }
   #hint { display: none; }
 }
 @media (max-height: 460px) {

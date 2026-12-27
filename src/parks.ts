@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { seededRandom, type Day } from './data';
 import { seasonAt } from './seasons';
+import { GROUND_LAYER } from './scene';
 import { matte } from './shading';
 
 export interface Parks {
@@ -45,6 +46,7 @@ export function createParks(slots: { day: Day; week: number; x: number; z: numbe
   for (const mesh of [crowns, trunks]) {
     mesh.frustumCulled = false;
     mesh.castShadow = mesh.receiveShadow = true;
+    mesh.layers.set(GROUND_LAYER);
     group.add(mesh);
   }
 

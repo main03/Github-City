@@ -17,10 +17,10 @@ const season = (quiet: string, busy: string, grass: string, leaves: string): Sea
 
 // Northern hemisphere, centred on mid-January, April, July and October.
 const SEASONS = [
-  season('#c3ced8', '#5f7f9d', '#cbd5d6', '#e2e9ea'),
-  season('#e6cdca', '#bb7a8e', '#a8bb8a', '#dfa3b2'),
-  season('#c6d3b4', '#568a69', '#8aa870', '#5b8a58'),
-  season('#e6cba2', '#b96b43', '#b3a36c', '#c9773f'),
+  season('#c4d9ef', '#3b78bd', '#e2ecf2', '#f3f8fa'),
+  season('#f6c6d0', '#d24b82', '#a6cc7c', '#f28fb8'),
+  season('#c3e2a6', '#1c9160', '#7abd5b', '#3c9a4b'),
+  season('#f8cd8c', '#d95324', '#d6ae4d', '#ea7524'),
 ];
 
 /** Colours for a date, blending smoothly from one season into the next. */

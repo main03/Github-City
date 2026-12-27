@@ -1,19 +1,23 @@
 import '@fontsource-variable/martian-mono';
 import './style.css';
 import * as THREE from 'three';
+import { loadActivity, sampleActivity, type Activity } from './activity';
 import { City } from './city';
 import { cleanUsername, loadCity, LoadError, plural, sampleCity, type CityData } from './data';
 import { Intro } from './intro';
 import { Stage } from './scene';
 import { shared } from './shading';
-import { Ui } from './ui';
+import { describe, Ui } from './ui';
 
 const canvas = document.getElementById('city') as HTMLCanvasElement;
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+let paused = false;
 const ui = new Ui({
   build: (input) => void build(cleanUsername(input), true),
   replay: () => city && intro?.play(city),
+  fly: () => intro?.fly(),
+  togglePause: () => (paused = !paused),
   share,
   save,
 });
@@ -22,7 +26,13 @@ let stage: Stage | null = null;
 let intro: Intro | null = null;
 try {
   stage = new Stage(canvas);
-  intro = new Intro(stage, () => motionQuery.matches);
+  intro = new Intro(stage, () => motionQuery.matches, (progress) => {
+    if (!city || !current) return;
+    const { count, date } = city.tally(progress);
+    const done = progress === 1;
+    // the finished number is GitHub's own total
+    ui.showTally(done ? current.stats.total : count, done || !current.user ? null : date, describe(current.user));
+  });
 } catch (err) {
   console.error(err);
   ui.setStatus('This browser could not start WebGL, which the 3D city needs.', true);
@@ -32,14 +42,21 @@ let city: City | null = null;
 let current: CityData | null = null;
 let request = new AbortController();
 
+function showActivity(activity: Activity): void {
+  ui.showActivity(activity);
+  city?.addActivity(activity);
+}
+
 function show(data: CityData): void {
   current = data;
   ui.showCity(data);
+  ui.showActivity(null);
   if (!stage || !intro) return;
   city?.dispose();
   city = new City(data.days, data.user ? `@${data.user}` : 'Sample city', data.stats.busiest);
   stage.scene.add(city.group);
   intro.play(city);
+  if (!data.user) showActivity(sampleActivity(data.days.map((day) => day.date)));
 }
 
 async function build(user: string, updateUrl: boolean): Promise<void> {
@@ -57,6 +74,7 @@ async function build(user: string, updateUrl: boolean): Promise<void> {
 
   ui.setInput(user);
   ui.setLoading(user);
+  const extras = /^[a-z\d_-]+$/i.test(user) ? loadActivity(user, signal) : null;
   try {
     const data = await loadCity(user, signal);
     if (signal.aborted) return;
@@ -64,6 +82,8 @@ async function build(user: string, updateUrl: boolean): Promise<void> {
     ui.setStatus(data.stats.total ? '' : `${user} has no public contributions in the last year, so the whole island is parkland.`);
     if (updateUrl) history.pushState(null, '', `?user=${encodeURIComponent(user)}`);
     show(data);
+    const activity = await extras; // the city starts rising without waiting for this
+    if (activity && !signal.aborted) showActivity(activity);
   } catch (err) {
     if (signal.aborted) return;
     ui.setLoading(null);
@@ -149,10 +169,10 @@ function frame(now: number): void {
   const elapsed = Math.max(0, (now - last) / 1000);
   last = now;
   // Capped, so a slow first frame or a background tab never skips part of the intro.
-  const dt = Math.min(elapsed, 0.1);
+  const dt = paused ? 0 : Math.min(elapsed, 0.1);
   if (!motionQuery.matches) shared.uTime.value += dt;
   intro!.update(dt);
-  city?.animate(shared.uTime.value, stage!.controls.getAzimuthalAngle());
+  city?.animate(shared.uTime.value, dt, stage!.controls.getAzimuthalAngle());
   updateHover();
   stage!.render();
   stage!.adaptQuality(elapsed);
