@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d1117" />
+    <title>GitHub City</title>
+    <meta name="description" content="Turn a year of GitHub contributions into a 3D island city." />
+    <meta property="og:title" content="GitHub City" />
+    <meta property="og:description" content="Turn a year of GitHub contributions into a 3D island city." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <canvas id="city" aria-label="3D city built from GitHub contributions"></canvas>
+
+    <div id="ui">
+      <header>
+        <h1>GitHub City</h1>
+        <form id="form" novalidate>
+          <label class="sr" for="username">GitHub username</label>
+          <input id="username" name="user" placeholder="GitHub username" maxlength="80"
+            autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+          <button id="build" type="submit">Build city</button>
+        </form>
+        <p id="status" role="status"></p>
+      </header>
+
+      <footer>
+        <div id="summary">
+          <p id="who"></p>
+          <dl>
+            <div><dt>Contributions</dt><dd id="total"></dd></div>
+            <div><dt>Busiest day</dt><dd id="busiest"></dd></div>
+            <div><dt>Longest streak</dt><dd id="streak"></dd></div>
+          </dl>
+        </div>
+        <div id="actions">
+          <button id="replay" type="button">Replay</button>
+          <button id="share" type="button">Copy link</button>
+          <button id="save" type="button">Save image</button>
+          <span id="hint"><kbd>H</kbd> hides controls, <kbd>R</kbd> replays</span>
+        </div>
+      </footer>
+    </div>
+    <div id="tooltip" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
